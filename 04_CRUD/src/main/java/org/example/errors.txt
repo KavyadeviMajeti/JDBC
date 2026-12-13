@@ -1,0 +1,168 @@
+JDBC ERRORS AND SOLUTIONS
+=========================
+
+1. SQL STRING QUOTES ERROR (' ' vs " ")
+
+Problem:
+-------
+
+Incorrect SQL:
+String sql = "INSERT INTO Student VALUES (515, mouli, mouli@gmail.com, 90)";
+
+Cause:
+------
+SQL requires string values to be enclosed in single quotes.
+Java uses double quotes to define a String.
+
+Solution:
+---------
+
+String sql = "INSERT INTO Student VALUES (515, 'mouli', 'mouli@gmail.com', 90)";
+
+Remember:
+--------
+- Java String       -> " "
+- SQL String value  -> ' '
+- Integer values    -> No quotes required.
+
+Example:
+--------
+
+String sql = "SELECT * FROM Student WHERE name = 'mouli'";
+
+
+2. DIFFERENCE BETWEEN STATEMENT AND PREPAREDSTATEMENT EXECUTION
+===============================================================
+
+A. STATEMENT
+------------
+
+Code:
+
+Statement st = conn.createStatement();
+
+String sql = "SELECT * FROM Student";
+
+ResultSet rs = st.executeQuery(sql);
+
+Explanation:
+- createStatement() creates a Statement object.
+- SQL is passed directly to executeQuery().
+- SQL is executed when executeQuery(sql) is called.
+
+Execution flow:
+
+Create Statement
+       |
+       v
+Write SQL query
+       |
+       v
+st.executeQuery(sql)
+       |
+       v
+ResultSet
+
+
+B. PREPAREDSTATEMENT
+--------------------
+
+Code:
+
+String sql = "SELECT * FROM Student WHERE id = ?";
+
+PreparedStatement ps = conn.prepareStatement(sql);
+
+ps.setInt(1, 515);
+
+ResultSet rs = ps.executeQuery();
+
+Explanation:
+- SQL is passed when creating the PreparedStatement.
+- ? represents a parameter placeholder.
+- setInt(1, 515) assigns the value to the first placeholder.
+- executeQuery() executes the already-prepared SQL.
+- No SQL argument is passed again during execution.
+
+Execution flow:
+
+Write SQL query
+       |
+       v
+Create PreparedStatement
+       |
+       v
+Set parameter values
+       |
+       v
+ps.executeQuery()
+       |
+       v
+ResultSet
+
+
+IMPORTANT DIFFERENCE
+====================
+
+STATEMENT:
+
+Statement st = conn.createStatement();
+st.executeQuery(sql);
+
+PREPAREDSTATEMENT:
+
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.executeQuery();
+
+Remember:
+
+Statement:
+SQL is passed during execution.
+
+PreparedStatement:
+SQL is passed during preparation.
+
+
+3. WHICH EXECUTION METHOD SHOULD BE USED?
+=========================================
+
+executeQuery():
+- Used for SELECT statements.
+- Returns ResultSet.
+
+executeUpdate():
+- Used for INSERT, UPDATE, DELETE.
+- Also used for SQL statements such as CREATE TABLE.
+- Returns an int representing the affected row count for DML.
+
+Examples:
+
+Statement:
+
+st.executeQuery("SELECT * FROM Student");
+st.executeUpdate("DELETE FROM Student WHERE id = 515");
+
+PreparedStatement:
+
+ps = conn.prepareStatement("SELECT * FROM Student WHERE id = ?");
+ps.setInt(1, 515);
+ps.executeQuery();
+
+ps = conn.prepareStatement("DELETE FROM Student WHERE id = ?");
+ps.setInt(1, 515);
+ps.executeUpdate();
+
+
+FINAL REVISION
+==============
+
+Statement:
+Create Statement -> Pass SQL during execution.
+
+PreparedStatement:
+Pass SQL during preparation -> Set parameters -> Execute.
+
+Java String uses double quotes.
+SQL string values use single quotes.
+SELECT -> executeQuery()
+INSERT / UPDATE / DELETE -> executeUpdate()

@@ -1,0 +1,347 @@
+#  Resolving MySQL Data Source Configuration Error in IntelliJ IDEA
+
+## 1. Problem Description
+
+While working with JDBC in Java, I added the MySQL Connector/J dependency to the Maven `pom.xml` file and wrote the following code:
+
+```java
+Connection conn = DriverManager.getConnection(url, username, password);
+
+Statement st = conn.createStatement();
+
+ResultSet rs = st.executeQuery("SELECT * FROM Student");
+```
+
+However, IntelliJ IDEA displayed a red underline below the `Student` table name.
+
+When I clicked the highlighted SQL statement, IntelliJ displayed the following suggestions:
+
+- Choose schema
+- Add table to data source
+- Attach data source
+- Configure data source
+
+Additionally, when I opened the Data Sources and Drivers window, IntelliJ displayed:
+
+`MySQL Not downloaded`
+
+This created confusion because I had already added the MySQL dependency to my Maven project.
+
+---
+
+## 2. Why Did This Error Occur?
+
+The main reason was that **Maven dependency configuration and IntelliJ Database Data Source configuration are two separate configurations.**
+
+Although both involve the MySQL JDBC driver, they serve different purposes.
+
+### A. Maven MySQL Dependency
+
+I had already added the MySQL Connector/J dependency to my `pom.xml` file.
+
+Example:
+
+```xml
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <version>9.5.0</version>
+</dependency>
+```
+
+**What does this dependency do?**
+
+When Maven downloads this dependency, it makes the MySQL JDBC driver available to my Java application.
+
+It allows my Java application to:
+
+1. Establish a connection with MySQL.
+2. Execute SQL queries.
+3. Retrieve database results.
+4. Perform INSERT, UPDATE and DELETE operations.
+
+For example:
+
+```java
+Connection conn = DriverManager.getConnection(
+    url, username, password
+);
+```
+
+The MySQL JDBC driver enables Java to communicate with the MySQL database.
+
+### B. IntelliJ Database Data Source Configuration
+
+IntelliJ IDEA provides a separate feature called Database Tools and SQL.
+
+It uses a Data Source configuration to communicate with the database and understand its structure.
+
+When IntelliJ encounters the following query:
+
+```java
+ResultSet rs = st.executeQuery(
+    "SELECT * FROM Student"
+);
+```
+
+It tries to identify:
+
+1. Which database is being used?
+2. Which schema contains the `Student` table?
+3. Does the `Student` table exist?
+4. Are the referenced columns valid?
+
+For these inspections, IntelliJ needs its own configured database connection and database driver.
+
+**Important:** Adding the MySQL dependency to Maven does not automatically configure IntelliJ's Data Source.
+
+---
+
+## 3. Difference Between Maven Dependency and IntelliJ Data Source
+
+| Maven MySQL Dependency | IntelliJ Data Source |
+|---|---|
+| Configured in `pom.xml` | Configured in IntelliJ IDEA |
+| Used by the Java application | Used by IntelliJ IDE |
+| Provides JDBC driver availability to Java | Provides database access for IDE inspections |
+| Helps execute SQL queries through JDBC | Helps recognize tables and columns |
+| Used during application execution | Used for SQL autocomplete and validation |
+
+### Understand the architecture
+
+**Maven JDBC Configuration:**
+
+Java Application → MySQL JDBC Driver → MySQL Database
+
+**IntelliJ Data Source Configuration:**
+
+IntelliJ IDEA → IntelliJ Database Driver → MySQL Database
+
+Both configurations can communicate with the same MySQL database, but they are independent.
+
+---
+
+## 4. How Did We Resolve the Problem?
+
+We configured the MySQL Data Source in IntelliJ IDEA.
+
+### Step 1: Open Data Sources and Drivers
+
+In IntelliJ IDEA:
+
+1. Open the Database window.
+2. Click the `+` icon.
+3. Select Data Source.
+4. Choose MySQL.
+
+### Step 2: Download the MySQL Driver
+
+Initially, IntelliJ displayed:
+
+`MySQL Not downloaded`
+
+Click the `Download` option beside the Driver field.
+
+**Why?**
+
+IntelliJ needs its database driver to communicate with MySQL and inspect database information.
+
+This is a separate IDE driver download and not another Maven dependency.
+
+### Step 3: Configure Database Connection Details
+
+Enter the following information:
+
+| Field | Value |
+|---|---|
+| Host | localhost |
+| Port | 3306 |
+| Authentication | User & Password |
+| User | root (if using the root account) |
+| Password | Your MySQL password |
+| Database | Your database name |
+
+Example:
+
+If the database was created using:
+
+```sql
+CREATE DATABASE college;
+```
+
+Select `college` as the database.
+
+### Step 4: Test the Connection
+
+Click `Test Connection`.
+
+If the configuration is correct and the MySQL server is running, IntelliJ should establish a successful connection.
+
+If the connection fails, verify:
+
+- MySQL Server is running.
+- Host and port are correct.
+- Username and password are correct.
+- The database is accessible.
+
+### Step 5: Apply the Configuration
+
+After successfully testing the connection:
+
+1. Click Apply.
+2. Click OK.
+3. Refresh the database schema if required.
+
+Now IntelliJ can inspect the selected database and recognize its tables and columns.
+
+---
+
+## 5. Does This Error Affect JDBC Execution?
+
+Not necessarily.
+
+The red underline was an IntelliJ SQL inspection/resolution issue. It did not automatically mean that my Java JDBC code was incorrect.
+
+Consider these situations:
+
+| Situation | Meaning |
+|---|---|
+| Red underline in IntelliJ | IDE cannot resolve the SQL table or schema |
+| Table doesn't exist error at runtime | MySQL cannot find the specified table |
+| Connection refused | JDBC cannot establish a database connection |
+| Access denied | Database authentication or permission problem |
+
+Even if IntelliJ displays a red underline, the Java query may execute successfully if:
+
+- The JDBC connection is configured correctly.
+- The specified database exists.
+- The `Student` table exists in that database.
+- The user has the required permissions.
+
+---
+
+## 6. Important Concepts to Remember
+
+1. Adding a MySQL dependency to Maven makes the JDBC driver available to the Java application.
+2. IntelliJ Data Source configuration is separate from Maven dependency configuration.
+3. IntelliJ requires its own database driver and connection configuration for database inspection.
+4. Selecting the correct schema allows IntelliJ to recognize database tables and columns.
+5. A red underline in IntelliJ does not always indicate a runtime JDBC error.
+6. We do not need to add the MySQL dependency twice to `pom.xml`.
+
+## 7. Final Conclusion
+
+The issue occurred because I had configured the MySQL JDBC dependency in Maven but had not configured the MySQL Data Source in IntelliJ IDEA.
+
+I resolved it by downloading the MySQL driver through IntelliJ, configuring the database connection details, selecting the appropriate database schema, and testing the connection.
+
+**Key takeaway:**
+
+Maven makes the JDBC driver available to the Java application, whereas IntelliJ Data Source configuration makes database information available to IntelliJ's SQL inspection tools.
+
+These are two separate configurations, and understanding their differences helps avoid confusion when working with JDBC and Maven.
+
+---
+---
+
+# 2 ERROE : JDBC Returns 0 Records Despite Successful Connection
+
+## 1. Problem
+
+My Java JDBC connection was successful, but executing the following query returned no records:
+
+```
+ResultSet rs = st.executeQuery("SELECT * FROM Student");
+
+while (rs.next()) {
+    System.out.println(rs.getInt("id") + " - " + rs.getString("name"));
+}
+```
+
+Output:
+
+```
+Successfully connected to the database
+Connected Database: java
+Total Records: 0
+```
+
+However, MySQL Workbench displayed one record in the `Student` table.
+
+## 2. Root Cause
+
+Java and MySQL Workbench were connected to the same MySQL server but were accessing different databases.
+
+| Application     | Selected Database | Records |
+| --------------- | ----------------- | ------- |
+| MySQL Workbench | `sys`             | 1       |
+| Java JDBC       | `java`            | 0       |
+
+I had created the `Student` table and inserted the record into `sys`, whereas my Java JDBC URL pointed to `java`.
+
+## 3. How to Identify the Problem
+
+Execute the following query in both Workbench and Java:
+
+```
+SELECT DATABASE();
+```
+
+To verify whether both applications connect to the same MySQL server:
+
+```
+SELECT @@hostname, @@port, @@server_uuid;
+```
+
+The database names were different, but the server details matched.
+
+## 4. Solution
+
+Select the correct database in MySQL Workbench:
+
+```
+USE java;
+```
+
+Verify the selected database:
+
+```
+SELECT DATABASE();
+```
+
+Then create the table and insert the record inside `java`:
+
+```
+CREATE TABLE Student (
+    id INT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    marks INT NOT NULL
+);
+
+INSERT INTO Student
+VALUES (501, 'Kavya', 'Kavya@gmail.com', 56);
+```
+
+Verify:
+
+```
+SELECT * FROM Student;
+```
+
+Keep the JDBC URL pointing to the same database:
+
+```
+String url = "jdbc:mysql://localhost:3306/java";
+```
+
+## 5. Key Takeaway
+
+- A successful JDBC connection does not guarantee that the expected records exist.
+- `SELECT DATABASE()` identifies the currently selected database.
+- `@@server_uuid` helps identify the MySQL server instance.
+- Always ensure that MySQL Workbench and Java JDBC are accessing the intended database.
+
+**The actual problem was a database mismatch, not a JDBC connection failure.**
+
+Shorten the README further

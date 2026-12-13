@@ -1,0 +1,122 @@
+# IntelliJ IDEA – Project Configuration
+
+## 1. Mark Java Folder as Sources Root
+
+**Purpose:** Tells IntelliJ that the folder contains Java source files belonging to the application.
+
+**Steps:**
+
+1. Open the Project Explorer.
+2. Expand `src` → `main`.
+3. Right-click the `java` folder.
+4. Select **Mark Directory As → Sources Root**.
+
+**Why is it needed?**
+
+- Helps IntelliJ recognize Java classes and packages.
+- Enables Java code completion and error detection.
+- Helps resolve references between classes.
+- Supports proper compilation of Java source files.
+
+**When to do it?**
+
+- When Java folders are created manually.
+- When IntelliJ does not recognize the source directory.
+- When Java Class option is missing from the New menu.
+
+**Note:** Maven projects normally recognize `src/main/java` automatically.
+
+---
+
+## 2. Add pom.xml as a Maven Project
+
+**Purpose:** Tells IntelliJ to recognize and manage the project using Maven.
+
+**Steps:**
+
+1. Locate `pom.xml` in the Project Explorer.
+2. Right-click `pom.xml`.
+3. Select **Add as Maven Project**.
+4. Wait for Maven synchronization.
+
+**Why is it needed?**
+
+- Resolves project dependencies.
+- Recognizes Maven project structure.
+- Provides access to Maven Lifecycle and Plugins.
+- Enables Maven build and dependency management.
+
+**When to do it?**
+
+- When `pom.xml` is created manually.
+- When an existing Maven project is not recognized by IntelliJ.
+- When the Maven tool window is missing because the project has not been imported.
+
+**Note:** After modifying dependencies or Maven configuration, use **Reload All Maven Projects** to synchronize changes. You do not need to add the project again.
+
+---
+
+## 3. Difference Between Both
+
+| Configuration | Purpose |
+|---|---|
+| Sources Root | Recognizes Java source files |
+| Add as Maven Project | Recognizes Maven project configuration |
+
+---
+
+## Creating a Run Configuration in IntelliJ IDEA
+
+Follow these steps to create a Run Configuration for your Java application.
+
+### 1. Open Run Configurations
+1. Open your Java project in IntelliJ IDEA.
+2. Go to **Run → Edit Configurations**.
+3. Click the **+** icon.
+4. Select **Application**.
+
+### 2. Configure Application Details
+
+Enter the following values:
+
+| Field | Value |
+|---|---|
+| Name | `Database_Connection` |
+| JRE | Java 27 |
+| Main class | `org.example.Main` |
+| Working directory | `$PROJECT_DIR$` |
+
+**Note:** Replace `org.example.Main` with the fully qualified name of your actual main class.
+
+### 3. Configure Environment Variables
+
+1. Find the **Environment variables** field.
+2. Click the edit icon.
+3. Add the following variables:
+
+```text
+DB_URL=jdbc:mysql://localhost:3306/student_db
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+```
+
+Replace `student_db` with your database name and `your_mysql_password` with your actual MySQL password.
+
+### 4. Save the Configuration
+
+1. Click **OK** in the environment variables window.
+2. Click **Apply**.
+3. Click **OK** to save the Run Configuration.
+
+### 5. Run the Application
+
+1. Select `Database_Connection` from the Run Configuration dropdown.
+2. Click the **Run ▶** button.
+3. IntelliJ executes the specified main class using the configured environment variables.
+
+### Important Notes
+
+- Create a separate Run Configuration for each main class you want to execute.
+- You can reuse the same environment-variable values across configurations.
+- Environment variables configured here apply only to that Run Configuration.
+- Use `System.getenv("DB_URL")`, `System.getenv("DB_USER")`, and `System.getenv("DB_PASSWORD")` in Java to access these values.

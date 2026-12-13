@@ -1,0 +1,22 @@
+### Accessing Data Returned by `getTables()`
+
+- The `getTables()` method returns a `ResultSet` containing descriptions of the tables matching the given criteria.
+- Each table description contains columns such as `TABLE_CAT`, `TABLE_SCHEM`, `TABLE_NAME`, `TABLE_TYPE`, and `REMARKS`.
+- These column names and their meanings are mentioned in the [`DatabaseMetaData.getTables()` documentation](https://docs.oracle.com/javase/8/docs/api/java/sql/DatabaseMetaData.html#getTables-java.lang.String-java.lang.String-java.lang.String-java.lang.String:A-).
+
+**Example:** To retrieve the table name:
+
+```java
+rs.getString("TABLE_NAME");
+```
+
+- `"TABLE_NAME"` is obtained from the `getTables()` documentation.
+- `getString(String columnLabel)` is obtained from the [`ResultSet` documentation](https://docs.oracle.com/javase/8/docs/api/java/sql/ResultSet.html).
+
+**Remember:**
+1. `DatabaseMetaData` documentation tells us which columns are available in the returned `ResultSet`.
+2. `ResultSet` documentation tells us how to retrieve values from those columns.
+
+
+---
+--

@@ -1,0 +1,119 @@
+
+
+# Try-with-Resources in Java
+
+## 1. Why Try-with-Resources?
+
+If resources are not closed properly, it can cause:
+
+- Resource leaks.
+- Unnecessarily occupied database connections.
+- Reduced application performance.
+- Eventually, database connection exhaustion.
+
+## 2. What is Try-with-Resources?
+
+- Introduced in Java 7.
+- Used to manage resources automatically.
+- Works with classes implementing `AutoCloseable` or `Closeable`.
+- Automatically invokes the `close()` method after the try block finishes.
+- Closes resources even when an exception occurs.
+- Reduces boilerplate code and prevents resource leaks.
+
+## 3. Syntax
+
+```java
+try (ResourceType resource = createResource()) {
+
+    // Perform operations using the resource
+
+} catch (Exception e) {
+
+    // Handle exceptions
+
+}
+```
+
+## 4. Resource Creation and Closing Order
+
+When multiple resources are declared in a try-with-resources statement, they are created in declaration order and closed in reverse declaration order.
+
+**Resource creation order:**
+
+1. Connection created
+2. PreparedStatement created
+3. ResultSet created
+
+**Automatic closing order:**
+
+1. ResultSet closed
+2. PreparedStatement closed
+3. Connection closed
+
+## 5. AutoCloseable and Closeable
+
+Try-with-resources works with objects that implement either:
+
+- `AutoCloseable`
+- `Closeable` (which extends `AutoCloseable`)
+
+The `AutoCloseable` interface defines the `close()` method.
+
+JDBC resources such as the following support this mechanism:
+
+- `Connection`
+- `Statement`
+- `PreparedStatement`
+- `ResultSet`
+
+Therefore, Java can automatically invoke their `close()` methods.
+
+## 6. Important Points to Remember
+
+- Multiple resources can be declared in one try statement.
+- Resources are closed automatically.
+- Resources are closed even when an exception occurs.
+- Multiple resources are closed in reverse declaration order.
+- Manual resource closing is generally unnecessary.
+- Try-with-resources simplifies resource management in JDBC.
+
+## 7. Code Examples
+
+### Without Try-with-Resources
+
+```java
+Connection connection = null;
+
+try {
+    connection = DriverManager.getConnection(url, username, password);
+
+    System.out.println("Database connected successfully");
+
+} catch (SQLException e) {
+    e.printStackTrace();
+
+} finally {
+    if (connection != null) {
+        try {
+            connection.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### With Try-with-Resources
+
+```java
+try (Connection connection =
+         DriverManager.getConnection(url, username, password)) {
+
+    System.out.println("Database connected successfully");
+
+} catch (SQLException e) {
+    e.printStackTrace();
+}
+```
+
+**Difference:** Without try-with-resources, we must close resources manually using `finally`. With try-with-resources, Java closes them automatically.

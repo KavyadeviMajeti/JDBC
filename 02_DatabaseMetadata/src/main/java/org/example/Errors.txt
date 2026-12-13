@@ -1,0 +1,195 @@
+# Notes: Opening Parent Folder vs Maven Project Folder
+
+## Mistake
+
+Opened the parent folder:
+
+```text
+JDBC
+ ├── 01_Database_Connection
+ └── 02_DatabaseMetadata
+      └── pom.xml
+```
+
+instead of opening:
+
+```text
+02_DatabaseMetadata
+```
+
+directly.
+
+---
+
+## Errors Faced
+
+### 1. Main Class Not Found
+
+```text
+ClassNotFoundException: org.example.Main
+```
+
+**Reason:** Project was not compiled/configured correctly, so `Main.class` was not available in the runtime classpath.
+
+---
+
+### 2. Access Denied For User
+
+```text
+Access denied for user 'DB_USER'
+```
+
+**Reason:** Environment variables were not being read correctly, causing MySQL to receive `DB_USER` instead of the actual username.
+
+---
+
+### 3. MySQL Driver Not Found
+
+```text
+ClassNotFoundException: com.mysql.cj.jdbc.Driver
+```
+
+```text
+No suitable driver found for jdbc:mysql://localhost:3306/java
+```
+
+**Reason:** The MySQL dependency existed in `pom.xml`, but the application was running from:
+
+```text
+out/production/JDBC
+```
+
+without Maven dependencies in the runtime classpath.
+
+---
+
+## Why These Problems Occurred
+
+Because IntelliJ was opened at:
+
+```text
+JDBC
+```
+
+instead of:
+
+```text
+02_DatabaseMetadata
+```
+
+IntelliJ treated it as a normal project and did not properly use the Maven configuration.
+
+---
+
+## Correct Approach
+
+Open the folder containing:
+
+```text
+pom.xml
+```
+
+```text
+02_DatabaseMetadata
+ ├── pom.xml
+ ├── src
+ └── target
+```
+
+Benefits:
+
+- Maven dependencies loaded automatically
+- Source Root configured automatically
+- Correct runtime classpath generated
+- MySQL driver available at runtime
+- No manual configuration required
+
+---
+---
+## ResultSet Cursor Errors in JDBC
+
+Both `Before start of result set` and `After end of result set` errors occur when we try to retrieve data while the ResultSet cursor is not positioned on a valid row.
+
+### 1. Before start of result set
+
+**Reason:**
+
+- When a ResultSet is created, its cursor is initially positioned before the first row.
+- If we try to retrieve data before calling `next()`, this exception occurs.
+
+**Incorrect code:**
+
+```java
+ResultSet rs = metaData.getColumns("java", null, "Student", "%");
+
+System.out.println(rs.getString("TABLE_NAME"));
+```
+
+**Solution:**
+
+```java
+if (rs.next()) {
+    System.out.println(rs.getString("TABLE_NAME"));
+}
+```
+
+**How does the solution resolve the problem?**
+
+- `rs.next()` moves the cursor from its initial position (before the first row) to the first row.
+- Now the cursor is positioned on a valid row.
+- Therefore, we can retrieve its values using `getString()`, `getInt()`, etc.
+- The `if` condition also checks whether a row actually exists before accessing it.
+
+### 2. After end of result set
+
+**Reason:**
+
+- The `while(rs.next())` loop continues until `next()` returns `false`.
+- When it returns `false`, the cursor has moved beyond the last available row.
+- Trying to retrieve data at this position causes the exception.
+
+**Incorrect code:**
+
+```java
+while (rs.next()) {
+    System.out.println(rs.getString("COLUMN_NAME"));
+}
+
+System.out.println(rs.getString("COLUMN_NAME"));
+```
+
+**Solution:**
+
+```java
+while (rs.next()) {
+    System.out.println(rs.getString("COLUMN_NAME"));
+}
+```
+
+**How does the solution resolve the problem?**
+
+- `rs.next()` moves the cursor to the next available row.
+- The loop executes only when `next()` returns `true`.
+- All data retrieval operations happen while the cursor is positioned on a valid row.
+- When `next()` returns `false`, the loop terminates, so no data is retrieved after the last row.
+
+### 3. ResultSet Cursor Positions
+
+Suppose the ResultSet contains three rows:
+
+| Cursor position | Meaning | Can retrieve data? |
+|---|---|---|
+| Before first row | Initial position | No |
+| Row 1 | First row selected | Yes |
+| Row 2 | Second row selected | Yes |
+| Row 3 | Third row selected | Yes |
+| After last row | No more rows | No |
+
+### 4. Summary
+
+| Exception | Reason | Solution | How the solution works |
+|---|---|---|---|
+| Before start of result set | Accessing data before the first `next()` | Call `next()` before retrieving data. | Moves the cursor to the first row, making its data accessible. |
+| After end of result set | Accessing data after `next()` returns `false` | Retrieve data inside `while(rs.next())`. | Ensures data is retrieved only when a valid row exists. |
+
+**Golden Rule:** Always position the ResultSet cursor on a valid row using `next()` before retrieving data. Never retrieve data after `next()` returns `false`.

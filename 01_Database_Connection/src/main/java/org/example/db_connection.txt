@@ -1,0 +1,161 @@
+Here is the complete combined `README.md` for **Database Connection in JDBC**, including the MySQL JDBC Driver dependency, environment variables, connection establishment, and connection lifecycle.
+
+# Database Connection in JDBC
+
+## 1. What is a Database Connection?
+
+- A database connection establishes communication between a Java application and a database.
+- JDBC provides the `Connection` interface to represent an established database connection.
+- The `DriverManager` class is commonly used to establish database connections.
+
+## 2. MySQL JDBC Driver
+
+- JDBC provides standard interfaces for database connectivity.
+- A JDBC driver implements these interfaces for a specific database.
+- MySQL Connector/J is the official JDBC driver for MySQL.
+- It acts as a bridge between Java applications and MySQL databases.
+- Maven is used to manage the driver dependency.
+
+**Maven Dependency (`pom.xml`):**
+
+```
+<dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <version>9.5.0</version>
+</dependency>
+```
+
+**Driver Class:**
+
+```
+com.mysql.cj.jdbc.Driver
+```
+
+Modern JDBC drivers are automatically registered when the driver JAR is available on the classpath. Explicitly calling `Class.forName()` is generally unnecessary.
+
+## 3. DriverManager.getConnection()
+
+Used to establish a connection between a Java application and a database.
+
+**Syntax:**
+
+```
+Connection connection = DriverManager.getConnection(
+    url,
+    username,
+    password
+);
+```
+
+**Parameters:**
+
+- `url` – Specifies the database location and name.
+- `username` – Database username.
+- `password` – Database password.
+
+## 4. JDBC URL
+
+A JDBC URL specifies the database to which the Java application needs to connect.
+
+**Example:**
+
+```
+jdbc:mysql://localhost:3306/student_db
+```
+
+**Components:**
+
+- `jdbc` – JDBC protocol.
+- `mysql` – Database type (subprotocol).
+- `localhost` – Database server hostname.
+- `3306` – MySQL default port.
+- `student_db` – Database name.
+
+## 5. Database Credentials and Environment Variables
+
+Database credentials are used to authenticate the Java application with the database.
+
+Instead of hardcoding credentials, use environment variables.
+
+**Environment Variables:**
+
+```
+DB_URL=jdbc:mysql://localhost:3306/student_db
+DB_USER=root
+DB_PASSWORD=your_password
+```
+
+**Retrieving Environment Variables:**
+
+```
+String url = System.getenv("DB_URL");
+String username = System.getenv("DB_USER");
+String password = System.getenv("DB_PASSWORD");
+```
+
+## 6. Establishing a Database Connection
+
+```
+package org.example;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class Database_Connection {
+
+    public void createDatabaseConnection() {
+
+        String url = System.getenv("DB_URL");
+        String username = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+
+        try (Connection connection =
+                     DriverManager.getConnection(url, username, password)) {
+
+            System.out.println("Database connected successfully!");
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+## 7. Main Class
+
+```
+package org.example;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Database_Connection db = new Database_Connection();
+
+        db.createDatabaseConnection();
+    }
+}
+```
+
+## 8. Connection Lifecycle
+
+1. Load or register the JDBC driver (when required).
+2. Establish the database connection.
+3. Perform database operations.
+4. Close the database connection.
+
+## 9. Important Points to Remember
+
+- `Connection` is an interface in JDBC.
+- `DriverManager` manages JDBC drivers and helps establish connections.
+- `DriverManager.getConnection()` establishes the database connection.
+- MySQL Connector/J provides MySQL-specific JDBC driver implementation.
+- JDBC URL identifies the target database.
+- Credentials authenticate the database user.
+- `System.getenv()` retrieves environment variables.
+- Try-with-resources automatically closes the connection.
+- Always close database connections after completing operations.
+
+**Suggested file name:** `Database-Connection.md`
