@@ -1,0 +1,150 @@
+# JDBC – Errors Faced and Solutions
+---
+
+## 1. HikariCP Maven Dependency Error
+
+**Error:**
+```text
+Could not find artifact hikari-cp:hikari-cp:pom:4.0.0 in central
+```
+
+**Reason:**
+Incorrect `groupId` and `artifactId` were specified in `pom.xml`.
+
+**Incorrect dependency:**
+```xml
+<dependency>
+    <groupId>hikari-cp</groupId>
+    <artifactId>hikari-cp</artifactId>
+    <version>4.0.0</version>
+</dependency>
+```
+
+**Correct dependency:**
+```xml
+<dependency>
+    <groupId>com.zaxxer</groupId>
+    <artifactId>HikariCP</artifactId>
+    <version>7.1.0</version>
+</dependency>
+```
+
+**Solution:**
+1. Replace the incorrect dependency.
+2. Save `pom.xml`.
+3. Reload Maven in IntelliJ IDEA.
+
+**Learning:**
+
+Always verify these three values before adding a Maven dependency:
+- `groupId`
+- `artifactId`
+- `version`
+
+---
+
+## 2. Environment Variables – Incorrect Separator
+
+**Mistake:**
+
+Using commas (`,`) instead of semicolons (`;`) to separate environment variables in IntelliJ Run Configuration.
+
+**Incorrect:**
+```text
+DB_USER=root,DB_PASSWORD=password
+```
+
+**Correct:**
+```text
+DB_USER=root;DB_PASSWORD=password
+```
+
+**Reason:**
+
+IntelliJ's Windows environment variable field uses semicolons to separate multiple variables.
+
+**Solution:**
+
+Use `;` between environment variable declarations.
+
+---
+
+## 3. Environment Variables – Adding Double Quotes
+
+**Mistake:**
+
+Adding double quotes around environment variable values.
+
+**Incorrect:**
+```text
+DB_USER="root";DB_PASSWORD="password"
+```
+
+**Correct:**
+```text
+DB_USER=root;DB_PASSWORD=password
+```
+
+**Reason:**
+
+Quotes can become part of the actual environment variable value instead of acting as formatting characters.
+
+**Solution:**
+
+Enter values without unnecessary quotes.
+
+---
+
+## 4. Environment Variable Not Resolved
+
+**Error:**
+```text
+Could not resolve placeholder 'API_KEY'
+in value "${API_KEY}"
+```
+
+**Reason:**
+
+The application could not find the `API_KEY` environment variable.
+
+**Example configuration in application.properties:**
+```properties
+gemini-api-key=${API_KEY}
+```
+
+**Solution:**
+
+1. Open IntelliJ Run Configuration.
+2. Add the environment variable:
+```text
+API_KEY=your_actual_api_key
+```
+3. Make sure the variable name matches exactly.
+4. Run the application again.
+
+**Learning:**
+
+Environment variable names are case-sensitive. The name used in Java or `application.properties` must match the name configured in IntelliJ.
+
+---
+
+## 5. Quick Error Reference
+
+| Error / Mistake | Reason | Solution |
+|---|---|---|
+| Could not find artifact | Incorrect Maven coordinates | Verify Group ID, Artifact ID and version |
+| Comma used between variables | Incorrect separator | Use semicolon in IntelliJ's Windows environment field |
+| Double quotes around values | Quotes may become part of values | Remove unnecessary quotes |
+| Could not resolve placeholder | Environment variable missing or mismatched | Configure the correct variable name |
+
+---
+
+## Important Debugging Lessons
+
+1. Read the complete error message before changing code.
+2. For Maven errors, check dependency coordinates first.
+3. For environment variable errors, verify names, separators and values.
+4. Check IntelliJ Run Configuration when variables are not resolved.
+5. Reload Maven after modifying dependencies.
+
+**Main takeaway:** Understand what the error message identifies before trying random solutions.

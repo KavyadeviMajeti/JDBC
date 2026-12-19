@@ -1,0 +1,104 @@
+
+# Main.java – Application Entry Point
+
+The `Main` class acts as the entry point of the Student Management System. It handles user interaction, accepts input, displays the menu, and calls the appropriate Service methods.
+
+## 1. Main Responsibilities
+
+- Display the Student Management System menu.
+- Accept user input using Scanner.
+- Call appropriate StudentService methods based on user choice.
+- Display operation results to the user.
+- Handle invalid menu choices.
+- Handle exceptions and application exit.
+
+## 2. Object Creation Using Constructor
+
+```
+private final StudentService studentService;
+private final Scanner sc;
+
+public Main() {
+    this.studentService = new StudentService();
+    this.sc = new Scanner(System.in);
+}
+```
+
+**Why use instance variables instead of local variables?**
+
+- Instance variables can be accessed by all instance methods of the Main class.
+- Objects are created once when the Main object is initialized.
+- The same Scanner and StudentService objects can be reused across multiple methods.
+- Avoids unnecessary object creation and passing objects as method arguments.
+
+### Local Variables vs Instance Variables
+
+| Local Variables                                 | Instance Variables                   |
+| ----------------------------------------------- | ------------------------------------ |
+| Declared inside a method                        | Declared inside a class              |
+| Accessible only within their scope              | Accessible by all instance methods   |
+| Used for temporary data                         | Used for shared object references    |
+| Need to pass them as arguments to other methods | Directly accessible within the class |
+
+## 3. Understanding the final Keyword
+
+```
+private final StudentService studentService;
+private final Scanner sc;
+```
+
+- `final` prevents reassignment of the variable reference after initialization.
+- It does not make the actual object immutable.
+- The references are initialized inside the constructor.
+
+## 4. Application Execution Flow
+
+1. `main()` – Application entry point.
+2. `Main()` – Initializes Scanner and StudentService objects.
+3. `start()` – Controls the application execution using a loop.
+4. `displayMenu()` – Displays available operations.
+5. `switch` – Executes the selected operation.
+6. Corresponding methods – Call StudentService methods and display results.
+
+## 5. Main Methods and Responsibilities
+
+| Method              | Responsibility                            |
+| ------------------- | ----------------------------------------- |
+| `main()`            | Application entry point                   |
+| `start()`           | Controls menu execution using a loop      |
+| `displayMenu()`     | Displays available operations             |
+| `addStudent()`      | Accepts student details and calls Service |
+| `displayStudents()` | Retrieves and displays all students       |
+| `searchStudent()`   | Searches for a student by ID              |
+| `updateStudent()`   | Accepts updated details and calls Service |
+| `deleteStudent()`   | Deletes a student using ID                |
+
+## 6. Important Concepts Used
+
+- Scanner – Accept user input.
+- Constructor – Initialize objects.
+- Instance variables – Share objects across methods.
+- `final` – Prevent reference reassignment.
+- While loop – Repeatedly display the menu.
+- Switch statement – Handle user selections.
+- Exception handling – Handle application errors.
+
+## 7. Layered Architecture
+
+```
+Main.java
+    |
+    v
+StudentService.java
+    |
+    v
+StudentDAO.java
+    |
+    v
+DBConnection.java
+    |
+    v
+MySQL Database
+```
+
+**Main principle:** Main handles user interaction only. Business logic belongs to Service, and database operations belong to DAO.

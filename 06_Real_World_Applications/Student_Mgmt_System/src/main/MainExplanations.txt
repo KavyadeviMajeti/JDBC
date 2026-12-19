@@ -1,0 +1,255 @@
+ # Main Method Responsibilites
+
+  private void addStudent() {
+        // Accept student details
+        // Create Student object
+        // Call studentService.addStudent()
+        // Display result
+    }
+
+    private void displayStudents() {
+        // Call studentService.getAllStudents()
+        // Display student records
+    }
+
+    private void searchStudent() {
+        // Accept student ID
+        // Call studentService.getStudentById()
+        // Display student details
+    }
+
+    private void updateStudent() {
+        // Accept student ID and updated details
+        // Create Student object
+        // Call studentService.updateStudent()
+        // Display result
+    }
+
+    private void deleteStudent() {
+        // Accept student ID
+        // Call studentService.deleteStudent()
+        // Display result
+    }
+}
+
+
+
+
+
+
+# Scanner Input and Exception Handling
+
+## 1. Why use `nextLine()` instead of `nextInt()`?
+
+- `nextInt()` reads only the integer and leaves the newline (`\n`) in the input buffer.
+- The next `nextLine()` may consume that leftover newline and return an empty string.
+- `nextLine()` reads the entire line, and `Integer.parseInt()` converts it into an integer.
+
+```
+int age = Integer.parseInt(sc.nextLine());
+```
+
+**Advantage:** Avoids Scanner newline issues and makes invalid-number handling easier.
+
+## 2. Exceptions
+
+| Exception                  | When does it occur?                      | Example                             |
+| -------------------------- | ---------------------------------------- | ----------------------------------- |
+| `NumberFormatException`    | Input cannot be converted into a number. | Entering `abc` instead of `21`      |
+| `IllegalArgumentException` | Input violates validation rules.         | Age is `-5`                         |
+| `SQLException`             | Database operation fails.                | Duplicate email, connection failure |
+
+### NumberFormatException
+
+Occurs when `Integer.parseInt()` cannot convert the input into an integer.
+
+### IllegalArgumentException
+
+Occurs when input is successfully converted but fails business validation in the Service layer.
+
+### SQLException
+
+Occurs when a database operation fails in the DAO layer.
+
+## 3. Important Note
+
+`NumberFormatException` is a subclass of `IllegalArgumentException`.
+
+Therefore, always catch `NumberFormatException` before `IllegalArgumentException`.
+
+## 4. Exception Flow
+
+- Main → Handles user input errors.
+- Service → Validates user data.
+- DAO → Performs database operations and throws `SQLException`.
+- Main → Catches exceptions and displays appropriate messages.
+
+## 5. nextInt() vs nextLine()
+
+| Method               | Behavior                                 |
+| -------------------- | ---------------------------------------- |
+| `nextInt()`          | Reads an integer but leaves the newline. |
+| `nextLine()`         | Reads the entire line, including spaces. |
+| `Integer.parseInt()` | Converts numeric text into an integer.   |
+
+**Recommended approach:** Use `nextLine()` with `Integer.parseInt()` when accepting mixed console inputs.
+
+Simplify this into a shorter READMEAdd a small complete code example
+
+---
+# Get All Students – why Validation is writtent in Main instead of Service
+
+## 1. StudentService.java
+
+- Calls `studentDao.getAllStudents()`.
+- Returns the student list to Main.
+- Does not throw an exception when the list is empty because an empty list is a valid result.
+- DAO returns an empty list instead of `null` when no records exist.
+
+## 2. Main.java
+
+- Calls `studentService.getAllStudents()`.
+- Checks `students.isEmpty()` to determine whether records exist.
+- Displays student details using a for-each loop.
+- Displays an appropriate message if no students are found.
+- Catches `SQLException` and displays the error message.
+
+## 3. Where to Validate?
+
+| Validation                    | Layer                    |
+| ----------------------------- | ------------------------ |
+| Empty name                    | Service                  |
+| Invalid email                 | Service                  |
+| Age must be positive          | Service                  |
+| Invalid student ID            | Service                  |
+| Invalid numeric input (`abc`) | Main                     |
+| Empty student list            | Main                     |
+| Database errors               | DAO throws; Main handles |
+
+## Key Rule
+
+- **Main:** Handles user input and output.
+- **Service:** Handles business validation.
+- **DAO:** Handles database operations.
+
+An empty list is not a validation error. It is a valid database result.
+
+Add a short code exampleInclude the complete call flowAdd a quick README purpose
+
+
+---
+---
+
+# Java return Statement
+
+The `return` statement is used to send a value back from a method or to stop method execution.
+
+## When to Use return?
+
+| Situation | Usage |
+|---|---|
+| Method must send a result back | Use `return value;` |
+| Method has `void` return type but needs to exit early | Use `return;` |
+| You want to stop execution after a condition | Use `return;` |
+| You want to pass a value back to the calling method | Use `return value;` |
+| You just want to print something | No `return` required |
+| You want to throw an exception | Use `throw`, not `return` |
+
+## Examples
+
+### 1. Returning a value
+
+```java
+public int add(int a, int b) {
+    return a + b;
+}
+```
+
+### 2. Exiting a void method early
+
+```java
+if (students.isEmpty()) {
+    System.out.println("No students found");
+    return;
+}
+```
+
+### 3. Throwing an exception
+
+```java
+if (age <= 0) {
+    throw new IllegalArgumentException("Invalid age");
+}
+```
+
+## Key Difference
+
+- `return` – Exits the method and optionally sends a value back.
+- `throw` – Signals an exception and transfers control to exception handling.
+
+#---
+
+# Java Switch Statement – Summary
+
+## 1. case vs default
+
+| Keyword | Purpose |
+|---|---|
+| `case` | Executes code when the switch value matches a specific value. |
+| `default` | Executes when none of the cases match. |
+
+Example:
+```java
+switch (choice) {
+    case 1:
+        System.out.println("Add Student");
+        break;
+
+    case 2:
+        System.out.println("Display Students");
+        break;
+
+    default:
+        System.out.println("Invalid choice");
+}
+```
+
+## 2. What happens if break is not written?
+
+- Java continues executing the following cases even if their values don't match.
+- This behavior is called **fall-through**.
+- It continues until a `break` or the end of the switch is reached.
+
+## 3. When can we omit break?
+
+When multiple cases need to execute the same logic.
+
+```java
+switch (choice) {
+    case 1:
+    case 2:
+    case 3:
+        System.out.println("Valid choice");
+        break;
+
+    default:
+        System.out.println("Invalid choice");
+}
+```
+
+## 4. break vs return
+
+| `break` | `return` |
+|---|---|
+| Exits the switch or nearest loop. | Exits the entire method. |
+| Execution continues after the switch. | Control returns to the calling method. |
+
+## Key Points
+
+- `case` → Specific value.
+- `default` → Fallback when no case matches.
+- `break` → Stops fall-through and exits the switch.
+- No `break` → Fall-through occurs in traditional switch statements.
+- Multiple cases can share the same logic by omitting `break` between them.
+
+**Note:** Arrow-style switch (`case 1 ->`) does not have traditional fall-through behavior.

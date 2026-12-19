@@ -1,0 +1,182 @@
+#1. addStudent(Student student) – Validation
+
+| Validation | Why? |
+|---|---|
+| Check `student != null` | Ensures a valid Student object is passed. Otherwise, accessing its methods (such as `getName()`) causes a `NullPointerException`. |
+| Check name is not null or blank | Prevents inserting records without a student name. Also avoids names containing only spaces. |
+| Validate email format | Ensures the email follows the expected format (e.g., `user@gmail.com`) and prevents invalid email values from being stored. |
+| Check age is positive | Prevents zero or negative age values from being stored, as they are invalid for a student record. |
+| Check course is not null or blank | Ensures every student has a course assigned and prevents empty or whitespace-only course values. |
+
+**After validation:**
+- Call `studentDAO.addStudent(student)` to insert the student into the database.
+- Return the generated student ID to Main.
+
+---
+
+#2. updateStudent(Student student) – Validation Checks
+
+### Input Validation
+
+| Validation | Why? |
+|---|---|
+| Check `student != null` | Prevents `NullPointerException` when accessing student details. |
+| Check `student.getId() > 0` | Ensures a valid positive ID is provided to identify the student record to update. |
+| Check name is not null or blank | Prevents updating the record with an empty student name. |
+| Validate email format | Ensures the updated email follows the expected format and prevents invalid email values from being stored. |
+| Check age is positive | Prevents zero or negative age values from being stored. |
+| Check course is not null or blank | Ensures the updated student record has a valid course. |
+
+### Student Existence Check
+
+- Call `studentDAO.getStudentById(student.getId())`.
+- Check whether the returned Optional is null (defensive check).
+- Check whether the Optional is empty.
+
+**Why?** Ensures the student exists before attempting to update the record.
+
+### DAO Operation
+
+- Call `studentDAO.updateStudent(student)`.
+- DAO returns a boolean indicating whether any row was reported as affected.
+
+### Output Validation
+
+| Validation | Why? |
+|---|---|
+| Check the returned boolean | Determines whether the update operation was reported as successful or unsuccessful. |
+
+### Expected Results
+
+| Situation | Result |
+|---|---|
+| Invalid student details | Throw `IllegalArgumentException`. |
+| Student does not exist | Throw `NoSuchElementException`. |
+| Update succeeds | Return `true`. |
+| No row is reported as affected | Return `false`. |
+| Database operation fails | Propagate `SQLException`. |
+
+---
+#3. deleteStudent(int id) – Validation Checks
+
+### Input Validation
+
+| Validation | Why? |
+|---|---|
+| Check `id > 0` | Ensures a valid positive student ID is provided. Zero and negative IDs are invalid identifiers and should not be used in database queries. |
+
+### Student Existence Check
+
+- Call `studentDAO.getStudentById(id)`.
+- Check whether the returned Optional is null (defensive check).
+- Check whether the Optional is empty.
+
+**Why?** Ensures the student exists before attempting to delete the record.
+
+### DAO Operation
+
+- Call `studentDAO.deleteStudent(id)`.
+- DAO returns a boolean indicating whether any row was reported as deleted.
+
+### Output Validation
+
+| Validation | Why? |
+|---|---|
+| Check the returned boolean | Determines whether the delete operation was reported as successful or unsuccessful. |
+
+### Expected Results
+
+| Situation | Result |
+|---|---|
+| Invalid ID | Throw `IllegalArgumentException`. |
+| Student does not exist | Throw `NoSuchElementException`. |
+| Delete succeeds | Return `true`. |
+| No row is reported as deleted | Return `false`. |
+| Database operation fails | Propagate `SQLException`. |
+
+---
+#4. getStudentById(int id) – Validation Checks
+
+### Input Validation
+
+| Validation     | Why?                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Check `id > 0` | Ensures the ID is positive because zero and negative IDs are invalid student identifiers and should not be used in database queries. |
+
+### DAO Retrieval
+
+- Call `studentDAO.getStudentById(id)`.
+- DAO returns `Optional<Student>` because the requested student may or may not exist.
+
+### Output Validation
+
+| Validation                                          | Why?                                                                                            |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Check `Optional<Student> != null` (defensive check) | Prevents `NullPointerException` if DAO unexpectedly returns null instead of an Optional object. |
+| Check `student.isPresent()`                         | Determines whether the Optional contains a Student object.                                      |
+| Use `student.get()`                                 | Retrieves the actual Student object stored inside the Optional.                                 |
+
+### Return Student or Handle Not Found
+
+```
+if (student.isPresent()) {
+    return student.get();
+} else {
+    throw new NoSuchElementException("Student not found");
+}
+```
+
+### Expected Results
+
+| Situation                | Result                            |
+| ------------------------ | --------------------------------- |
+| ID is invalid            | Throw `IllegalArgumentException`. |
+| Student exists           | Return the Student object.        |
+| Student does not exist   | Throw `NoSuchElementException`.   |
+| Database operation fails | Propagate `SQLException`.         |
+
+**Note:** `student.get()` returns the actual Student object, not the `Optional<Student>` wrapper.
+
+### Recommended Improvements – getStudentById()
+
+   | Improvement | Why? |
+   |---|---|
+   | Use `NoSuchElementException` instead of `IllegalArgumentException` when a student is not found. | `IllegalArgumentException` indicates invalid input, whereas `NoSuchElementException` indicates that the requested student does not exist even though the ID is valid. |
+   | Add a defensive null check for `Optional<Student>`. | Prevents `NullPointerException` if the DAO unexpectedly returns null instead of an Optional object. Ideally, the DAO should always return `Optional.of(student)` or `Optional.empty()`. |
+
+
+#5. getAllStudents() –> Validation Checks
+
+**Input Validation:** Not required because this method accepts no input parameters.
+
+**Output Validation:** Required to check the returned `List<Student>`.
+
+| Check                                                    | Why?                                                                                                                           |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Check `students != null` (only if DAO might return null) | Prevents `NullPointerException` when calling methods like `isEmpty()` on a null list.                                          |
+| Check `students.isEmpty()`                               | Determines whether any student records were retrieved and allows an appropriate message to be displayed when no records exist. |
+
+**Note:** If DAO always returns an empty list instead of `null`, checking `students != null` is unnecessary.
+
+---
+##  Final Issues to Correct
+
+| Location           | Issue                                 | Correction                                                 | Reason                                                                                                                                                     |
+| ------------------ | ------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `addStudent()`     | `throws IllegalAccessException`       | Remove it.                                                 | This exception is not thrown or handled by the method. Keeping unnecessary exceptions in the method signature makes the API confusing.                     |
+| `addStudent()`     | Age check uses `< 0`                  | Change to `<= 0`.                                          | Zero is also an invalid age. Using `<= 0` prevents both zero and negative values.                                                                          |
+| `updateStudent()`  | Missing student ID validation         | Add `s.getId() <= 0`.                                      | The ID identifies which student record must be updated. Invalid IDs should be rejected before accessing the database.                                      |
+| `updateStudent()`  | Age check uses `< 0`                  | Change to `<= 0`.                                          | Prevents zero and negative age values from being stored.                                                                                                   |
+| `updateStudent()`  | Wrong exception for student not found | Use `NoSuchElementException`.                              | The ID may be valid, but no student exists with that ID. `NoSuchElementException` correctly represents a missing record.                                   |
+| `deleteStudent()`  | Wrong exception when DAO returns null | Use `IllegalStateException`.                               | A null Optional violates the DAO method's expected contract. It indicates an unexpected result from the DAO, not an invalid user input or missing student. |
+| `deleteStudent()`  | Comment says DAO update method        | Change it to delete method.                                | Keeps the comment consistent with the actual operation and avoids confusion when reading or maintaining the code.                                          |
+| `getStudentById()` | Wrong exception when DAO returns null | Use `IllegalStateException`.                               | DAO is expected to return an Optional object, either containing a Student or empty. Returning null violates this expectation.                              |
+| `getAllStudents()` | Throws exception for an empty list    | Return the empty list and let Main decide what to display. | An empty list is a valid result, not a database error. Main can display "No students found" without treating it as an exception.                           |
+
+---
+
+### ERRORS:
+- IllegalArgumentException: Invalid input from the caller.
+- NoSuchElementException: Requested student does not exist.
+- IllegalStateException: DAO has returned an unexpected result that violates its contract.
+

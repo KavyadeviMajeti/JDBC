@@ -1,0 +1,56 @@
+# StudentService – Business Logic
+
+The `StudentService` class handles business logic and validation before interacting with the `StudentDAO` layer.
+
+## 1. addStudent(Student student)
+
+**Responsibilities:**
+- Validate student details.
+- Check that the name is not empty.
+- Validate email format.
+- Validate age.
+- Check that the course is not empty.
+- Call `studentDAO.addStudent(student)`.
+- Return the generated student ID.
+
+## 2. getAllStudents()
+
+**Responsibilities:**
+- Call DAO to retrieve all students.
+- Return the list of students to Main.
+- Handle an empty list if necessary.
+
+## 3. getStudentById(int id)
+
+**Responsibilities:**
+- Validate that the ID is positive.
+- Check whether the student exists.
+- Return the student.
+- Handle student-not-found situations.
+
+## 4. updateStudent(Student student)
+
+**Responsibilities:**
+- Validate student ID.
+- Validate updated student details.
+- Check whether the student exists.
+- Call DAO update method.
+- Return the operation result.
+
+## 5. deleteStudent(int id)
+
+**Responsibilities:**
+- Validate student ID.
+- Check whether the student exists.
+- Call DAO delete method.
+- Return the operation result.
+
+---
+
+## Service Layer Responsibilities
+
+- Handle business logic and validation.
+- Communicate with the DAO layer.
+- Prevent invalid data from reaching the database.
+- Keep database operations separate from business logic.
+- Return meaningful results to the calling layer.
